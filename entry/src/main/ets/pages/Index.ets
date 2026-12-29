@@ -756,7 +756,7 @@ struct Index {
         isVideo ? photoAccessHelper.PhotoType.VIDEO : photoAccessHelper.PhotoType.IMAGE,
         ext,
         { title: this.albumTitle(name) });
-      const file = fileIo.openSync(uri, fileIo.OpenMode.READ_WRITE);
+      const file: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_WRITE);
       return { name: name, devicePath: devicePath, uri: uri, fd: file.fd };
     } catch (err) {
       this.logSaveError('createAsset ' + name, err as Error);
@@ -784,12 +784,12 @@ struct Index {
       this.logSaveError('download ' + t.name, err as Error);
     } finally {
       this.saveControl = null;
-    }
-    try {
-      fileIo.closeSync(t.fd);
-    } catch (err) {
-      this.logSaveError('close ' + t.name, err as Error);
-      ok = false;
+      try {
+        await fileIo.close(t.fd);
+      } catch (err) {
+        this.logSaveError('close ' + t.name, err as Error);
+        ok = false;
+      }
     }
     if (!ok && this.ctx !== null) {
       try {
